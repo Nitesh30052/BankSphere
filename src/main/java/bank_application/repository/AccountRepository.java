@@ -4,10 +4,15 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import bank_application.entity.Account;
 import bank_application.entity.AccountType;
+
+import jakarta.persistence.LockModeType;
 
 @Repository
 public interface AccountRepository
@@ -29,4 +34,10 @@ public interface AccountRepository
     // Verify account ownership
     Optional<Account> findByAccountNumberAndOwnerId(
             String accountNumber, Long ownerId);
+
+    // Lock account during financial transactions
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM Account a WHERE a.accountNumber = :number")
+    Optional<Account> findByAccountNumberForUpdate(
+            @Param("number") String accountNumber);
 }
